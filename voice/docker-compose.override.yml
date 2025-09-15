@@ -1,0 +1,29 @@
+# 開発環境用オーバーライド設定
+version: '3.8'
+
+services:
+  backend:
+    volumes:
+      # 開発用：ソースコードの変更をリアルタイム反映
+      - ./backend:/app
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - DEBUG=1
+      - COQUI_TOS_AGREED=1
+      - TTS_HOME=/app/.tts
+
+  frontend:
+    volumes:
+      # 開発用：ソースコードの変更をリアルタイム反映
+      - ./frontend:/app
+      # node_modulesは除外（コンテナ内のものを使用）
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=http://localhost:8000
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+
+  # 開発環境ではnginxは使用しない
+  nginx:
+    profiles:
+      - disabled

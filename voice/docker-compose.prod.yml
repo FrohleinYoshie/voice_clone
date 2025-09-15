@@ -1,0 +1,50 @@
+# 本番環境用設定
+version: '3.8'
+
+services:
+  backend:
+    # 本番用：ボリュームマウントを最小限に
+    volumes:
+      # TTSモデルキャッシュの永続化のみ
+      - tts_models:/root/.local/share/tts
+      # アップロード・出力ファイルの永続化
+      - voice_uploads:/app/uploads
+      - voice_outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - DEBUG=0
+      - COQUI_TOS_AGREED=1
+      - TTS_HOME=/app/.tts
+    restart: always
+
+  # 本番環境ではフロントエンド開発サーバーは使用しない
+  frontend:
+    profiles:
+      - disabled
+
+  # 本番用nginx（フロントエンド配信 + APIプロキシ）
+  nginx:
+    profiles:
+      - production
+    ports:
+      - "80:80"
+      - "443:443"  # HTTPS用（証明書設定が必要）
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      # SSL証明書用（必要に応じて）
+      # - ./ssl:/etc/nginx/ssl:ro
+    restart: always
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  tts_models:
+    name: voice-clone-tts-models-prod
+  voice_uploads:
+    name: voice-clone-uploads-prod
+  voice_outputs:
+    name: voice-clone-outputs-prod

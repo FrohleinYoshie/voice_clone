@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__serena__list_dir",
+      "mcp__serena__get_current_config",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__get-library-docs",
+      "WebSearch",
+      "Bash(chmod:*)",
+      "Bash(./install_japanese_deps.sh:*)",
+      "Bash(python3:*)",
+      "Bash(curl:*)",
+      "mcp__serena__activate_project",
+      "Bash(docker:*)",
+      "Bash(docker-compose:*)",
+      "Bash(./docker-dev.sh build:*)",
+      "Bash(./docker-dev.sh:*)",
+      "mcp__serena__check_onboarding_performed",
+      "mcp__serena__onboarding",
+      "mcp__serena__get_symbols_overview",
+      "mcp__serena__write_memory"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

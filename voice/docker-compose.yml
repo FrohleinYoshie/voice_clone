@@ -1,0 +1,85 @@
+version: '3.8'
+
+services:
+  # バックエンドサービス（FastAPI + Coqui TTS）
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: voice-clone-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # 開発用：コードの変更を即座に反映
+      - ./backend:/app
+      # TTSモデルキャッシュの永続化
+      - tts_models:/root/.local/share/tts
+      - tts_models:/app/.tts
+      # アップロード・出力ファイルの永続化
+      - ./backend/uploads:/app/uploads
+      - ./backend/outputs:/app/outputs
+    environment:
+      - PYTHONPATH=/app
+      - PYTHONUNBUFFERED=1
+      - COQUI_TOS_AGREED=1
+      - TTS_HOME=/app/.tts
+    networks:
+      - voice-clone-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  # フロントエンドサービス（React + TypeScript + Vite）
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: development
+    container_name: voice-clone-frontend
+    ports:
+      - "5173:5173"
+    volumes:
+      # 開発用：コードの変更を即座に反映
+      - ./frontend:/app
+      - /app/node_modules
+    environment:
+      - VITE_API_BASE_URL=/api
+    networks:
+      - voice-clone-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  # 本番用nginx（フロントエンド配信 + APIプロキシ）
+  nginx:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      target: nginx-production
+    container_name: voice-clone-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./frontend/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - voice-clone-network
+    depends_on:
+      - backend
+    restart: unless-stopped
+    profiles:
+      - production
+
+# ネットワーク定義
+networks:
+  voice-clone-network:
+    driver: bridge
+    name: voice-clone-network
+
+# ボリューム定義
+volumes:
+  tts_models:
+    name: voice-clone-tts-models

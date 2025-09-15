@@ -1,0 +1,18 @@
+fastapi==0.116.1
+uvicorn[standard]==0.32.1
+python-multipart==0.0.18
+coqui-tts==0.27.1
+coqpit-config
+torch>=2.0.0,<2.6  # PyTorch 2.6+ has weights_only compatibility issues
+torchaudio>=2.0.0,<2.6
+pydantic==2.10.2
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+aiofiles==24.1.0
+
+# Japanese text processing dependencies
+cutlet>=0.3.0  # Japanese text processing for TTS
+jaconv  # Japanese character conversion
+pykakasi  # Japanese text analysis
+mecab-python3  # Japanese morphological analyzer
+unidic-lite  # Japanese dictionary for MeCab
